@@ -10,7 +10,6 @@ import mc3d10 from "./data/mc3d-10.json";
 import mc3d10016 from "./data/mc3d-10016.json";
 import highResUrl from "./data/highresolution_example.bxsf?url";
 import SimpleExampleURl from "./data/simple_example.bxsf?url";
-import wjlUrl from "./data/wjl.bxsf?url";
 
 interface Example {
   label: string;
@@ -18,8 +17,17 @@ interface Example {
   load: () => Promise<[SeekpathJSON | undefined, BZVisualizerOptions?]>;
 }
 
-const fetchBXSF = async (url: string) =>
-  parseBXSF(await fetch(url).then((r) => r.text()));
+// Not in git (224 MB; see .gitignore), so fetched at run time rather than
+// imported: the demo then works without it, and this example says it is missing
+const wjlUrl = "/demo/data/wjl.bxsf";
+
+const fetchBXSF = async (url: string) => {
+  const response = await fetch(url);
+  // The dev server answers a missing file with the demo page itself
+  const html = response.headers.get("content-type")?.includes("text/html");
+  if (!response.ok || html) throw new Error(`${url} not found`);
+  return parseBXSF(await response.text());
+};
 
 const EXAMPLES: Example[] = [
   {
@@ -68,7 +76,7 @@ const EXAMPLES: Example[] = [
   },
   {
     label: "wjl.bxsf: Fermi surface (WannierIO.jl, 35 bands, 224 MB)",
-    note: "Large file: reading it takes a few seconds.",
+    note: "Large file: reading it takes a few seconds. Not in git: copy it to demo/data/wjl.bxsf.",
     load: async () => [undefined, { fermi: await fetchBXSF(wjlUrl) }],
   },
 ];
@@ -85,7 +93,14 @@ async function show(index: number) {
   const example = EXAMPLES[index];
   const current = ++request;
   note.textContent = "Loading…";
-  const [data, options] = await example.load();
+  let data, options;
+  try {
+    [data, options] = await example.load();
+  } catch (error) {
+    if (current === request)
+      note.textContent = `Could not load this example (${(error as Error).message}). ${example.note ?? ""}`;
+    return;
+  }
   if (current !== request) return; // a newer selection won
   vis?.dispose();
   vis = new BZVisualizer(container, data, {

@@ -109,9 +109,11 @@ export interface BZVisualizerOptions extends ViewerOptions, ControlsOptions {
    * to false to build your own from the getters, setters and "statechange".
    */
   controls?: boolean | { settings?: boolean };
+  /** Show the x, y, z axes (default true). */
   showAxes?: boolean;
   /** Length of the x, y, z axes, relative to the longest reciprocal vector (default 1.15). */
   axisLength?: number;
+  /** Show the reciprocal vectors b1, b2, b3 (default true). */
   showBVectors?: boolean;
   showKPath?: boolean;
   /** Show the explicit k-points (path sampling or mesh). */
@@ -224,9 +226,9 @@ export class BZVisualizer {
       energy,
       energyRange,
       energyStep,
-      showAxes = !fermi,
+      showAxes = true,
       axisLength = 1.15,
-      showBVectors = !fermi,
+      showBVectors = true,
       showKPath = true,
       showPathpoints = false,
       showKPoints = showPathpoints,
